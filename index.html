@@ -1,0 +1,1805 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Epikriz Oluşturucu</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#ffffff; --text:#1c2430; --muted:#6b7684; --border:#e1e5ea;
+    --accent:#2563eb; --accent-dark:#1d4ed8; --accent-soft:#eaf1ff;
+    --danger:#c0392b; --ok:#1a7f37; --chip-bg:#eef2ff; --chip-text:#2b3a67;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14171c; --card:#1c2129; --text:#e7ebf0; --muted:#9aa4b2; --border:#2c333d;
+      --accent:#5b8def; --accent-dark:#4a78d6; --accent-soft:#1f2a3f;
+      --danger:#ff7a6e; --ok:#4ade80; --chip-bg:#233047; --chip-text:#c9d7ff;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding-block:24px; padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+    padding-top:calc(24px + env(safe-area-inset-top,0px));
+  }
+  .wrap{max-width:760px; margin:0 auto; padding-inline:16px;}
+  header{margin-bottom:20px;}
+  h1{font-size:1.5rem; margin:0 0 6px;}
+  .sub{color:var(--muted); font-size:0.92rem; margin:0; line-height:1.45;}
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:18px 18px; margin-bottom:16px;
+  }
+  .card h2{font-size:1.02rem; margin:0 0 14px; padding-bottom:10px; border-bottom:1px solid var(--border);}
+  .cardHeaderRow{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;}
+  .cardHeaderRow h2{margin:0; padding:0; border:0;}
+  .muted{color:var(--muted);}
+  .small{font-size:0.85rem;}
+  .hidden{display:none !important;}
+  .bv-gizli{display:none !important;}
+  .serhOption{display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:0.92rem; color:var(--text, inherit);}
+  .serhOption input{margin-top:3px; width:16px; height:16px; flex-shrink:0;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media (max-width:480px){ .grid2{grid-template-columns:1fr;} }
+  label.field, div.field{display:flex; flex-direction:column; gap:6px; margin-bottom:14px; font-size:0.88rem; color:var(--muted);}
+  label.field:last-child, div.field:last-child{margin-bottom:0;}
+  input[type=text], input[type=number], input[type=date], select{
+    font-family:inherit; font-size:0.95rem; color:var(--text); background:var(--bg);
+    border:1px solid var(--border); border-radius:8px; padding:9px 10px; outline:none;
+  }
+  input:focus, select:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);}
+  .warn{color:var(--danger); font-size:0.8rem;}
+  .visit-card{border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px; background:var(--bg);}
+  .visit-card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .visit-card-head strong{font-size:0.9rem;}
+  .btn-remove{
+    background:none; border:1px solid var(--border); color:var(--danger); border-radius:6px;
+    padding:4px 10px; font-size:0.78rem; cursor:pointer;
+  }
+  .btn-remove:hover{background:var(--danger); color:#fff; border-color:var(--danger);}
+  .btnSecondary{
+    background:var(--accent-soft); color:var(--accent-dark); border:1px solid var(--accent-soft);
+    border-radius:8px; padding:8px 12px; font-size:0.85rem; cursor:pointer; white-space:nowrap;
+  }
+  .btnSecondary:hover{filter:brightness(0.96);}
+  .btnPrimary{
+    background:var(--accent); color:#fff; border:none; border-radius:10px;
+    padding:13px 20px; font-size:0.98rem; font-weight:600; cursor:pointer;
+  }
+  .btnPrimary:hover{background:var(--accent-dark);}
+  .actions{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:18px 0;}
+  .error{color:var(--danger);}
+  .ok{color:var(--ok);}
+  .ac-widget{position:relative;}
+  .ac-chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; background:var(--chip-bg); color:var(--chip-text);
+    border-radius:16px; padding:5px 6px 5px 12px; font-size:0.83rem; line-height:1.3;
+  }
+  .chip-x{
+    background:none; border:none; color:inherit; cursor:pointer; font-size:1rem; line-height:1;
+    border-radius:50%; width:18px; height:18px; display:flex; align-items:center; justify-content:center; opacity:0.7;
+  }
+  .chip-x:hover{opacity:1; background:rgba(0,0,0,0.08);}
+  .ac-input-row{display:flex; gap:8px;}
+  .ac-input-row input{flex:1;}
+  .ac-add{
+    background:var(--card); border:1px solid var(--border); color:var(--text);
+    border-radius:8px; padding:0 14px; font-size:0.85rem; cursor:pointer;
+  }
+  .ac-add:hover{border-color:var(--accent); color:var(--accent);}
+  .ac-dropdown{
+    position:absolute; z-index:20; top:100%; left:0; right:0; margin-top:4px;
+    background:var(--card); border:1px solid var(--border); border-radius:8px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.12); max-height:260px; overflow-y:auto;
+  }
+  .ac-item{padding:9px 12px; cursor:pointer; display:flex; gap:8px; font-size:0.86rem; border-bottom:1px solid var(--border);}
+  .ac-item:last-child{border-bottom:none;}
+  .ac-item:hover{background:var(--accent-soft);}
+  .ac-code{font-weight:600; color:var(--accent-dark); white-space:nowrap;}
+  .ac-name{color:var(--text);}
+  .ac-hint{padding:9px 12px; font-size:0.8rem; color:var(--muted);}
+  .bsGroup{display:flex; flex-wrap:wrap; gap:10px;}
+  .bsOption{
+    display:flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:10px;
+    padding:10px 14px; cursor:pointer; font-size:0.92rem; flex:1; min-width:170px; background:var(--bg);
+    transition:border-color .15s, background .15s;
+  }
+  .bsOption input{accent-color:var(--accent); width:16px; height:16px; flex:none;}
+  .bsOption.active{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-dark); font-weight:600;}
+  .preview{
+    background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:16px 18px;
+    font-size:0.9rem; line-height:1.6;
+  }
+  .prev-title{text-align:center; font-weight:700; margin:0 0 10px;}
+  .prev-body{text-align:justify; margin:0 0 10px;}
+  footer{color:var(--muted); font-size:0.78rem; text-align:center; margin-top:24px; line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Epikriz Oluşturucu</h1>
+    <p class="sub">Hasta başvuru kayıtlarınızdan epikriz raporu oluşturup Word (.docx) belgesi olarak indirin. Tamamen bu sayfa içinde, çevrimdışı çalışır — hiçbir bilgi kaydedilmez veya gönderilmez.</p>
+  </header>
+
+  <section class="card" id="istekTuruCard">
+    <h2>İstek Türü</h2>
+    <div class="bsGroup" role="radiogroup" aria-label="İstek türü">
+      <label class="bsOption itOption">
+        <input type="radio" name="istekTuru" id="it-hasta" value="hasta" checked>
+        <span>1) Hasta isteği</span>
+      </label>
+      <label class="bsOption itOption">
+        <input type="radio" name="istekTuru" id="it-resmi" value="resmi">
+        <span>2) Resmi istek</span>
+      </label>
+      <label class="bsOption itOption">
+        <input type="radio" name="istekTuru" id="it-bilgi" value="bilgi">
+        <span>3) Bilgi verilmesin</span>
+      </label>
+    </div>
+    <div id="resmiFields" class="grid2 hidden" style="margin-top:14px;">
+      <label class="field">
+        <span>İsteyen Kurum</span>
+        <input id="istekKurum" type="text" placeholder="Örn: Ankara Cumhuriyet Başsavcılığı">
+      </label>
+      <label class="field">
+        <span>Evrak Numarası</span>
+        <input id="evrakNo" type="text" placeholder="Örn: 2026/12345">
+      </label>
+    </div>
+    <div id="bilgiFields" class="grid2 hidden" style="margin-top:14px;">
+      <label class="field">
+        <span>Belge Numarası</span>
+        <input id="bvBelgeNo" type="text" placeholder="Örn: 2026/12345">
+      </label>
+      <label class="field">
+        <span>İlgili Makam</span>
+        <input id="bvMakam" type="text" placeholder="Örn: 3. Aile Mahkemesi">
+      </label>
+    </div>
+  </section>
+
+  <section class="card" id="basvuruSayisiCard">
+    <h2>Başvuru Sayısı</h2>
+    <div class="bsGroup" role="radiogroup" aria-label="Başvuru sayısı">
+      <label class="bsOption">
+        <input type="radio" name="basvuruSayisi" id="bs-tek" value="tek" checked>
+        <span>1) Tek başvuru</span>
+      </label>
+      <label class="bsOption">
+        <input type="radio" name="basvuruSayisi" id="bs-iki" value="iki">
+        <span>2) İki başvuru</span>
+      </label>
+      <label class="bsOption">
+        <input type="radio" name="basvuruSayisi" id="bs-coklu" value="coklu">
+        <span>3) Çoklu başvuru <span class="muted small">(2'den fazla)</span></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="card" id="hastaBilgileriCard">
+    <h2>Hasta Bilgileri</h2>
+    <div class="grid2">
+      <label class="field">
+        <span>TC Kimlik Numarası</span>
+        <input id="tc" type="text" inputmode="numeric" maxlength="11" placeholder="11 haneli TC kimlik no">
+        <small id="tcWarning" class="warn hidden"></small>
+      </label>
+      <label class="field">
+        <span>Ad Soyad</span>
+        <input id="adSoyad" type="text" placeholder="Örn: Gülay Haras">
+      </label>
+    </div>
+  </section>
+
+  <section class="card" id="kurumKayitCard">
+    <h2>Kurum Kayıt Bilgisi</h2>
+    <div class="grid2">
+      <label class="field">
+        <span>Yıl</span>
+        <select id="yil"></select>
+      </label>
+      <label class="field">
+        <span>Sistem Adı</span>
+        <input id="sistem" type="text" value="Nucleus" placeholder="Örn: Nucleus">
+      </label>
+    </div>
+  </section>
+
+  <section class="card" id="ilkVisitCard">
+    <h2 id="ilkVisitTitle">İlk Başvuru</h2>
+    <div class="visit-slot"></div>
+  </section>
+
+  <section class="card hidden" id="araVisitsSection">
+    <h2>Ara Başvurular (İlk ve Son Başvuru Arası)</h2>
+    <p class="muted small">İlk ve son başvuru arasındaki tüm başvurularda konulan tanıları ve düzenlenen tedavileri tek seferde girin. Tarih gerekmez.</p>
+    <div class="visit-slot"></div>
+  </section>
+
+  <section class="card hidden" id="sonVisitCard">
+    <h2>Son Başvuru</h2>
+    <div class="visit-slot"></div>
+  </section>
+
+  <section class="card" id="serhCard">
+    <h2>Şerh</h2>
+    <label class="serhOption">
+      <input type="checkbox" id="serhEkle">
+      <span><strong>Şerh ekle</strong><br><span class="muted small">İşaretlenirse yazının en sonuna meslek sırrı / gizli evrak şerhi eklenir.</span></span>
+    </label>
+  </section>
+
+  <section class="actions">
+    <button type="button" id="generateBtn" class="btnPrimary">Word Belgesi Oluştur (.docx)</button>
+    <span id="genStatus" class="small muted"></span>
+  </section>
+
+  <section class="card hidden" id="previewCard">
+    <h2>Önizleme</h2>
+    <div id="previewText" class="preview"></div>
+  </section>
+
+  <footer>Bu araç genel bir şablon oluşturur; oluşturulan belgeyi imzalamadan/kullanmadan önce içeriğini mutlaka kontrol ediniz.</footer>
+</div>
+
+<script>
+/* ==================== ICD-10 VERİSİ ==================== */
+// ICD-10 Bölüm V (F00-F99): Ruh ve davranış bozuklukları — Türkiye'de resmî kullanımda olan
+// T.C. Sağlık Bakanlığı Türkçe ICD-10 adlandırması (MEDULA/HBYS'de geçen biçim, ör.
+// "F41.9 Anksiyete bozukluğu, tanımlanmamış"). Bölümdeki tüm 3 ve 4 karakterli kodlar.
+// Listede olmayan bir tanı serbest metin olarak da eklenebilir.
+const ICD10_LIST = [
+["F00","Alzheimer hastalığında bunama"],
+["F00.0","Alzheimer hastalığında bunama, erken başlangıçlı"],
+["F00.1","Alzheimer hastalığında bunama, geç başlangıçlı"],
+["F00.2","Alzheimer hastalığında bunama, atipik veya karma tip"],
+["F00.9","Alzheimer hastalığında bunama, tanımlanmamış"],
+["F01","Vasküler bunama"],
+["F01.0","Akut başlangıçlı vasküler bunama"],
+["F01.1","Multipl enfarktlı bunama"],
+["F01.2","Subkortikal vasküler bunama"],
+["F01.3","Karma kortikal ve subkortikal vasküler bunama"],
+["F01.8","Vasküler bunamalar, diğer"],
+["F01.9","Vasküler bunama, tanımlanmamış"],
+["F02","Bunama, başka yerde sınıflanmış diğer hastalıklarda"],
+["F02.0","Bunama, Pick hastalığında"],
+["F02.1","Bunama, Creutzfeldt-Jakob hastalığında"],
+["F02.2","Bunama, Huntington hastalığında"],
+["F02.3","Bunama, Parkinson hastalığında"],
+["F02.4","Bunama, insan immün yetmezlik virüsü [HIV] hastalığında"],
+["F02.8","Bunama, diğer tanımlanmış, başka yerde sınıflanmış hastalıklarda"],
+["F03","Bunama, tanımlanmamış"],
+["F04","Organik amnezik sendrom, alkol ve diğer psikoaktif maddelerin sebep olmadığı"],
+["F05","Deliryum, alkol ve diğer psikoaktif maddelere bağlı olmayan"],
+["F05.0","Deliryum, demans üzerine eklenmeyen"],
+["F05.1","Deliryum, demans üzerine eklenen"],
+["F05.8","Deliryumlar, diğer"],
+["F05.9","Deliryum, tanımlanmamış"],
+["F06","Mental diğer bozukluklar, beyin hasarı ve disfonksiyonu ve fiziksel hastalığa bağlı"],
+["F06.0","Organik hallüsinozis"],
+["F06.1","Organik katatonik bozukluk"],
+["F06.2","Organik delüzyonel [şizofreni-benzeri] bozukluklar"],
+["F06.3","Organik duygu [affektivite] bozuklukları"],
+["F06.4","Organik anksiyete bozuklukları"],
+["F06.5","Organik disosiyatif bozukluk"],
+["F06.6","Organik duygusal labilite [astenik] bozukluk"],
+["F06.7","Hafif bilişsel bozukluk"],
+["F06.8","Beyin hasarı ve disfonksiyonuna ve fiziksel hastalığa bağlı diğer tanımlanmış mental bozukluklar"],
+["F06.9","Beyin hasarı ve disfonksiyonuna ve fiziksel hastalığa bağlı tanımlanmamış mental bozukluk"],
+["F07","Kişilik ve davranış bozukluğu, beyin hastalığı, hasarı ve disfonksiyonuna bağlı"],
+["F07.0","Organik kişilik bozukluğu"],
+["F07.1","Postensefalitik sendrom"],
+["F07.2","Postkonküzyonel sendrom"],
+["F07.8","Beyin hastalığı, hasarı ve disfonksiyonuna bağlı diğer organik kişilik ve davranış bozuklukları"],
+["F07.9","Beyin hastalığı, hasarı ve disfonksiyonuna bağlı tanımlanmamış organik kişilik ve davranış bozukluğu"],
+["F09","Organik veya semptomatik mental bozukluk, tanımlanmamış"],
+["F10","Zihin ve davranış bozuklukları, alkol kullanımına bağlı"],
+["F10.0","Alkol kullanımına bağlı akut zehirlenme"],
+["F10.1","Alkol kullanımına bağlı zararlı kullanım"],
+["F10.2","Alkol kullanımına bağlı bağımlılık sendromu"],
+["F10.3","Alkol kullanımına bağlı yoksunluk durumu"],
+["F10.4","Alkol kullanımına bağlı deliryumla birlikte yoksunluk durumu"],
+["F10.5","Alkol kullanımına bağlı psikotik bozukluk"],
+["F10.6","Alkol kullanımına bağlı amnezik sendrom"],
+["F10.7","Alkol kullanımına bağlı rezidüel ve geç başlayan bozukluk"],
+["F10.8","Alkol kullanımına bağlı zihin ve davranış bozuklukları, diğer"],
+["F10.9","Alkol kullanımına bağlı zihin ve davranış bozukluğu, tanımlanmamış"],
+["F11","Zihin ve davranış bozuklukları, opioid kullanımına bağlı"],
+["F11.0","Opioid kullanımına bağlı akut zehirlenme"],
+["F11.1","Opioid kullanımına bağlı zararlı kullanım"],
+["F11.2","Opioid kullanımına bağlı bağımlılık sendromu"],
+["F11.3","Opioid kullanımına bağlı yoksunluk durumu"],
+["F11.4","Opioid kullanımına bağlı deliryumla birlikte yoksunluk durumu"],
+["F11.5","Opioid kullanımına bağlı psikotik bozukluk"],
+["F11.6","Opioid kullanımına bağlı amnezik sendrom"],
+["F11.7","Opioid kullanımına bağlı rezidüel ve geç başlayan bozukluk"],
+["F11.8","Opioid kullanımına bağlı zihin ve davranış bozuklukları, diğer"],
+["F11.9","Opioid kullanımına bağlı zihin ve davranış bozukluğu, tanımlanmamış"],
+["F12","Zihin ve davranış bozuklukları, kannabinoid kullanımına bağlı"],
+["F12.0","Kannabinoid kullanımına bağlı akut zehirlenme"],
+["F12.1","Kannabinoid kullanımına bağlı zararlı kullanım"],
+["F12.2","Kannabinoid kullanımına bağlı bağımlılık sendromu"],
+["F12.3","Kannabinoid kullanımına bağlı yoksunluk durumu"],
+["F12.4","Kannabinoid kullanımına bağlı deliryumla birlikte yoksunluk durumu"],
+["F12.5","Kannabinoid kullanımına bağlı psikotik bozukluk"],
+["F12.6","Kannabinoid kullanımına bağlı amnezik sendrom"],
+["F12.7","Kannabinoid kullanımına bağlı rezidüel ve geç başlayan bozukluk"],
+["F12.8","Kannabinoid kullanımına bağlı zihin ve davranış bozuklukları, diğer"],
+["F12.9","Kannabinoid kullanımına bağlı zihin ve davranış bozukluğu, tanımlanmamış"],
+["F13","Zihin ve davranış bozuklukları, sedatif veya hipnotik kullanımına bağlı"],
+["F13.0","Sedatif veya hipnotik kullanımına bağlı akut zehirlenme"],
+["F13.1","Sedatif veya hipnotik kullanımına bağlı zararlı kullanım"],
+["F13.2","Sedatif veya hipnotik kullanımına bağlı bağımlılık sendromu"],
+["F13.3","Sedatif veya hipnotik kullanımına bağlı yoksunluk durumu"],
+["F13.4","Sedatif veya hipnotik kullanımına bağlı deliryumla birlikte yoksunluk durumu"],
+["F13.5","Sedatif veya hipnotik kullanımına bağlı psikotik bozukluk"],
+["F13.6","Sedatif veya hipnotik kullanımına bağlı amnezik sendrom"],
+["F13.7","Sedatif veya hipnotik kullanımına bağlı rezidüel ve geç başlayan bozukluk"],
+["F13.8","Sedatif veya hipnotik kullanımına bağlı zihin ve davranış bozuklukları, diğer"],
+["F13.9","Sedatif veya hipnotik kullanımına bağlı zihin ve davranış bozukluğu, tanımlanmamış"],
+["F14","Zihin ve davranış bozuklukları, kokain kullanımına bağlı"],
+["F14.0","Kokain kullanımına bağlı akut zehirlenme"],
+["F14.1","Kokain kullanımına bağlı zararlı kullanım"],
+["F14.2","Kokain kullanımına bağlı bağımlılık sendromu"],
+["F14.3","Kokain kullanımına bağlı yoksunluk durumu"],
+["F14.4","Kokain kullanımına bağlı deliryumla birlikte yoksunluk durumu"],
+["F14.5","Kokain kullanımına bağlı psikotik bozukluk"],
+["F14.6","Kokain kullanımına bağlı amnezik sendrom"],
+["F14.7","Kokain kullanımına bağlı rezidüel ve geç başlayan bozukluk"],
+["F14.8","Kokain kullanımına bağlı zihin ve davranış bozuklukları, diğer"],
+["F14.9","Kokain kullanımına bağlı zihin ve davranış bozukluğu, tanımlanmamış"],
+["F15","Zihin ve davranış bozuklukları, kafein ve diğer stimülanların kullanımına bağlı"],
+["F15.0","Kafein ve diğer stimülanların kullanımına bağlı akut zehirlenme"],
+["F15.1","Kafein ve diğer stimülanların kullanımına bağlı zararlı kullanım"],
+["F15.2","Kafein ve diğer stimülanların kullanımına bağlı bağımlılık sendromu"],
+["F15.3","Kafein ve diğer stimülanların kullanımına bağlı yoksunluk durumu"],
+["F15.4","Kafein ve diğer stimülanların kullanımına bağlı deliryumla birlikte yoksunluk durumu"],
+["F15.5","Kafein ve diğer stimülanların kullanımına bağlı psikotik bozukluk"],
+["F15.6","Kafein ve diğer stimülanların kullanımına bağlı amnezik sendrom"],
+["F15.7","Kafein ve diğer stimülanların kullanımına bağlı rezidüel ve geç başlayan bozukluk"],
+["F15.8","Kafein ve diğer stimülanların kullanımına bağlı zihin ve davranış bozuklukları, diğer"],
+["F15.9","Kafein ve diğer stimülanların kullanımına bağlı zihin ve davranış bozukluğu, tanımlanmamış"],
+["F16","Zihin ve davranış bozuklukları, hallüsinojen kullanımına bağlı"],
+["F16.0","Hallüsinojen kullanımına bağlı akut zehirlenme"],
+["F16.1","Hallüsinojen kullanımına bağlı zararlı kullanım"],
+["F16.2","Hallüsinojen kullanımına bağlı bağımlılık sendromu"],
+["F16.3","Hallüsinojen kullanımına bağlı yoksunluk durumu"],
+["F16.4","Hallüsinojen kullanımına bağlı deliryumla birlikte yoksunluk durumu"],
+["F16.5","Hallüsinojen kullanımına bağlı psikotik bozukluk"],
+["F16.6","Hallüsinojen kullanımına bağlı amnezik sendrom"],
+["F16.7","Hallüsinojen kullanımına bağlı rezidüel ve geç başlayan bozukluk"],
+["F16.8","Hallüsinojen kullanımına bağlı zihin ve davranış bozuklukları, diğer"],
+["F16.9","Hallüsinojen kullanımına bağlı zihin ve davranış bozukluğu, tanımlanmamış"],
+["F17","Zihin ve davranış bozuklukları, tütün kullanımına bağlı"],
+["F17.0","Tütün kullanımına bağlı akut zehirlenme"],
+["F17.1","Tütün kullanımına bağlı zararlı kullanım"],
+["F17.2","Tütün kullanımına bağlı bağımlılık sendromu"],
+["F17.3","Tütün kullanımına bağlı yoksunluk durumu"],
+["F17.4","Tütün kullanımına bağlı deliryumla birlikte yoksunluk durumu"],
+["F17.5","Tütün kullanımına bağlı psikotik bozukluk"],
+["F17.6","Tütün kullanımına bağlı amnezik sendrom"],
+["F17.7","Tütün kullanımına bağlı rezidüel ve geç başlayan bozukluk"],
+["F17.8","Tütün kullanımına bağlı zihin ve davranış bozuklukları, diğer"],
+["F17.9","Tütün kullanımına bağlı zihin ve davranış bozukluğu, tanımlanmamış"],
+["F18","Zihin ve davranış bozuklukları, uçucu çözücü kullanımına bağlı"],
+["F18.0","Uçucu çözücü kullanımına bağlı akut zehirlenme"],
+["F18.1","Uçucu çözücü kullanımına bağlı zararlı kullanım"],
+["F18.2","Uçucu çözücü kullanımına bağlı bağımlılık sendromu"],
+["F18.3","Uçucu çözücü kullanımına bağlı yoksunluk durumu"],
+["F18.4","Uçucu çözücü kullanımına bağlı deliryumla birlikte yoksunluk durumu"],
+["F18.5","Uçucu çözücü kullanımına bağlı psikotik bozukluk"],
+["F18.6","Uçucu çözücü kullanımına bağlı amnezik sendrom"],
+["F18.7","Uçucu çözücü kullanımına bağlı rezidüel ve geç başlayan bozukluk"],
+["F18.8","Uçucu çözücü kullanımına bağlı zihin ve davranış bozuklukları, diğer"],
+["F18.9","Uçucu çözücü kullanımına bağlı zihin ve davranış bozukluğu, tanımlanmamış"],
+["F19","Zihin ve davranış bozuklukları, birden fazla ilaç ve diğer psikoaktif maddelerin kullanımına bağlı"],
+["F19.0","Birden fazla ilaç ve diğer psikoaktif madde kullanımına bağlı akut zehirlenme"],
+["F19.1","Birden fazla ilaç ve diğer psikoaktif madde kullanımına bağlı zararlı kullanım"],
+["F19.2","Birden fazla ilaç ve diğer psikoaktif madde kullanımına bağlı bağımlılık sendromu"],
+["F19.3","Birden fazla ilaç ve diğer psikoaktif madde kullanımına bağlı yoksunluk durumu"],
+["F19.4","Birden fazla ilaç ve diğer psikoaktif madde kullanımına bağlı deliryumla birlikte yoksunluk durumu"],
+["F19.5","Birden fazla ilaç ve diğer psikoaktif madde kullanımına bağlı psikotik bozukluk"],
+["F19.6","Birden fazla ilaç ve diğer psikoaktif madde kullanımına bağlı amnezik sendrom"],
+["F19.7","Birden fazla ilaç ve diğer psikoaktif madde kullanımına bağlı rezidüel ve geç başlayan bozukluk"],
+["F19.8","Birden fazla ilaç ve diğer psikoaktif madde kullanımına bağlı zihin ve davranış bozuklukları, diğer"],
+["F19.9","Birden fazla ilaç ve diğer psikoaktif madde kullanımına bağlı zihin ve davranış bozukluğu, tanımlanmamış"],
+["F20","Şizofreni"],
+["F20.0","Paranoid şizofreni"],
+["F20.1","Hebefrenik şizofreni"],
+["F20.2","Katatonik şizofreni"],
+["F20.3","Ayrışmamış şizofreni"],
+["F20.4","Post-şizofrenik depresyon"],
+["F20.5","Rezidüel şizofreni"],
+["F20.6","Basit şizofreni"],
+["F20.8","Şizofreni, diğer"],
+["F20.9","Şizofreni, tanımlanmamış"],
+["F21","Şizotipal bozukluk"],
+["F22","Persistan delüzyonel bozukluklar"],
+["F22.0","Delüzyonel bozukluk"],
+["F22.8","Persistan delüzyonel bozukluklar, diğer"],
+["F22.9","Persistan delüzyonel bozukluk, tanımlanmamış"],
+["F23","Akut ve geçici psikotik bozukluklar"],
+["F23.0","Akut polimorfik psikotik bozukluk, şizofreni semptomları olmaksızın"],
+["F23.1","Akut polimorfik psikotik bozukluk, şizofreni semptomları ile"],
+["F23.2","Şizofreni-benzeri akut psikotik bozukluk"],
+["F23.3","Akut baskın delüzyonel psikotik bozukluklar, diğer"],
+["F23.8","Akut ve geçici psikotik bozukluklar, diğer"],
+["F23.9","Akut ve geçici psikotik bozukluk, tanımlanmamış"],
+["F24","Delüzyon, başka etkenlerle ortaya çıkan"],
+["F25","Şizoafektif bozukluklar"],
+["F25.0","Şizoafektif bozukluk, manik tip"],
+["F25.1","Şizoafektif bozukluk, depresif tip"],
+["F25.2","Şizoafektif bozukluk, karma tip"],
+["F25.8","Şizoafektif bozukluklar, diğer"],
+["F25.9","Şizoafektif bozukluk, tanımlanmamış"],
+["F28","Organik olmayan psikotik bozukluklar, diğer"],
+["F29","Organik olmayan psikoz, tanımlanmamış"],
+["F30","Manik nöbet"],
+["F30.0","Hipomani"],
+["F30.1","Mani, psikotik semptomsuz"],
+["F30.2","Mani, psikotik semptomlu"],
+["F30.8","Manik nöbetler, diğer"],
+["F30.9","Manik nöbet, tanımlanmamış"],
+["F31","Bipolar duygulanım bozukluğu"],
+["F31.0","Bipolar duygulanım bozukluğu, şimdiki nöbet hipomanik"],
+["F31.1","Bipolar duygulanım bozukluğu, psikotik belirtisiz şimdiki nöbet manik"],
+["F31.2","Bipolar duygulanım bozukluğu, psikotik belirtili şimdiki nöbet manik"],
+["F31.3","Bipolar duygulanım bozukluğu, şimdiki nöbet hafif veya orta şiddetli depresyon"],
+["F31.4","Bipolar duygulanım bozukluğu, şimdiki nöbet psikotik belirtisiz ağır depresyon"],
+["F31.5","Bipolar duygulanım bozukluğu, şimdiki nöbet psikotik belirtili ağır depresyon"],
+["F31.6","Bipolar duygulanım bozukluğu, şimdiki nöbet karışık"],
+["F31.7","Bipolar duygulanım bozukluğu, remisyonda"],
+["F31.8","Bipolar duygulanım bozuklukları, diğer"],
+["F31.9","Bipolar duygulanım bozukluğu, tanımlanmamış"],
+["F32","Depresif nöbet"],
+["F32.0","Hafif depresif nöbet"],
+["F32.1","Orta depresif nöbet"],
+["F32.2","Psikotik belirtisiz ağır depresif nöbet"],
+["F32.3","Psikotik belirtili ağır depresif nöbet"],
+["F32.8","Depresif epizodlar, diğer"],
+["F32.9","Depresif nöbet, tanımlanmamış"],
+["F33","Yineleyen depresif bozukluk"],
+["F33.0","Yineleyen depresif bozukluk, şimdiki nöbet hafif şiddetli"],
+["F33.1","Yineleyen depresif bozukluk, şimdiki nöbet orta şiddetli"],
+["F33.2","Yineleyen depresif bozukluk, şimdiki nöbet psikotik belirtisiz ağır şiddetli"],
+["F33.3","Yineleyen depresif bozukluk, şimdiki nöbet psikotik belirtili ağır"],
+["F33.4","Yineleyici depresif bozukluk, remisyonda"],
+["F33.8","Yineleyen depresif bozukluklar, diğer"],
+["F33.9","Yineleyen depresif bozukluk, tanımlanmamış"],
+["F34","İnatçı duygu durum [duygulanım] bozuklukları"],
+["F34.0","Siklotimi"],
+["F34.1","Distimi"],
+["F34.8","İnatçı duygu durum [duygulanım] bozuklukları, diğer"],
+["F34.9","İnatçı duygu durum [duygulanım] bozukluğu, tanımlanmamış"],
+["F38","Duygu durum [duygulanım] bozuklukları, diğer"],
+["F38.0","Tek duygu durum [duygulanım] bozuklukları, diğer"],
+["F38.1","Yineleyen duygu durum [duygulanım] bozuklukları, diğer"],
+["F38.8","Duygu durum [duygulanım] bozuklukları, diğer tanımlanmış"],
+["F39","Duygu durum [duygulanım] bozuklukları tanımlanmamış"],
+["F40","Fobik anksiyete bozuklukları"],
+["F40.0","Agorafobi"],
+["F40.1","Sosyal fobiler"],
+["F40.2","Özgül (izole) fobiler"],
+["F40.8","Fobik anksiyete bozuklukları, diğer"],
+["F40.9","Fobik anksiyete bozukluğu, tanımlanmamış"],
+["F41","Anksiyete bozuklukları, diğer"],
+["F41.0","Panik bozukluk [epizodik paroksismal anksiyete]"],
+["F41.1","Yaygın anksiyete bozukluğu"],
+["F41.2","Karışık anksiyete ve depresif bozukluk"],
+["F41.3","Karışık anksiyete bozuklukları, diğer"],
+["F41.8","Anksiyete bozuklukları diğer, tanımlanmış"],
+["F41.9","Anksiyete bozukluğu, tanımlanmamış"],
+["F42","Obsesif-kompulsif bozukluk"],
+["F42.0","Baskın obsesyonel düşünceler veya uzun boylu düşünmeler (ruminasyon)"],
+["F42.1","Baskın kompulsif eylemler [obsesyonel törenler]"],
+["F42.2","Karışık obsesyonel düşünceler ve eylemler"],
+["F42.8","Obsesif-kompulsif bozukluklar, diğer"],
+["F42.9","Obsesif-kompulsif bozukluk, tanımlanmamış"],
+["F43","Ağır strese reaksiyon ve uyum bozuklukları"],
+["F43.0","Akut stres tepkisi"],
+["F43.1","Travma sonrası stres bozukluğu"],
+["F43.2","Uyum bozuklukları"],
+["F43.8","Ağır strese karşı diğer tepkiler"],
+["F43.9","Ağır strese karşı tepki, tanımlanmamış"],
+["F44","Disosiyatif [konversiyon] bozukluklar"],
+["F44.0","Disosiyatif amnezi"],
+["F44.1","Disosiyatif füg"],
+["F44.2","Disosiyatif stupor"],
+["F44.3","Trans ve tutulma bozuklukları"],
+["F44.4","Disosiyatif motor bozuklukları"],
+["F44.5","Disosiyatif konvülziyonlar"],
+["F44.6","Disosiyatif anestezi ve duygu kaybı"],
+["F44.7","Karışık disosiyatif [konversiyon] bozuklukları"],
+["F44.8","Disosiyatif [konversiyon] bozuklukları, diğer"],
+["F44.9","Disosiyatif [konversiyon] bozukluk, tanımlanmamış"],
+["F45","Somatoform bozukluklar"],
+["F45.0","Somatizasyon bozukluğu"],
+["F45.1","Ayrışmamış somatoform bozukluk"],
+["F45.2","Hipokondriak bozukluk"],
+["F45.3","Somatoform otonom işlev bozukluğu"],
+["F45.4","İnatçı somatoform ağrı bozukluğu"],
+["F45.8","Somatoform bozukluklar, diğer"],
+["F45.9","Somatoform bozukluk, tanımlanmamış"],
+["F48","Nörotik bozukluklar, diğer"],
+["F48.0","Nörasteni"],
+["F48.1","Depersonalizasyon-derealizasyon sendromu"],
+["F48.8","Nörotik bozukluklar diğer, tanımlanmış"],
+["F48.9","Nevrotik bozukluk, tanımlanmamış"],
+["F50","Yeme bozuklukları"],
+["F50.0","Anoreksia nervosa"],
+["F50.1","Atipik anoreksia nervosa"],
+["F50.2","Bulimia nervosa"],
+["F50.3","Atipik bulimia nervosa"],
+["F50.4","Aşırı yeme, diğer, psikolojik bozuklukların eşlik ettiği"],
+["F50.5","Kusma, diğer, psikolojik bozukluklarla ilişkili"],
+["F50.8","Yeme bozuklukları, diğer"],
+["F50.9","Yeme bozukluğu, tanımlanmamış tip"],
+["F51","Organik olmayan uyku bozuklukları"],
+["F51.0","Organik olmayan insomnia"],
+["F51.1","Organik olmayan hipersomnia"],
+["F51.2","Uyku-uyanıklık ritminin organik olmayan bozukluğu"],
+["F51.3","Uyurgezerlik [somnambulizm]"],
+["F51.4","Uyku terörü-karabasan [gece terörü]"],
+["F51.5","Kabuslar"],
+["F51.8","Uyku bozuklukları diğer, organik olmayan"],
+["F51.9","Organik olmayan uyku bozukluğu, tanımlanmamış"],
+["F52","Cinsel fonksiyon bozukluğu, organik bozukluk veya hastalığın sebep olmadığı"],
+["F52.0","Seksüel isteğin kaybolması ya da yokluğu"],
+["F52.1","Seksüel tiksinti (aversion) ve seksüel zevkin yokluğu"],
+["F52.2","Psikojenik impotans"],
+["F52.3","Orgazm disfonksiyonu"],
+["F52.4","Prematür ejakülasyon"],
+["F52.5","Organik olmayan vajinismus"],
+["F52.6","Organik olmayan dispareuni"],
+["F52.7","Aşırı seksüel istek"],
+["F52.8","Organik hastalık veya bozukluğun sebep olmadığı diğer seksüel disfonksiyon"],
+["F52.9","Organik hastalık veya bozukluğun sebep olmadığı seksüel disfonksiyon, tanımlanmamış"],
+["F53","Mental ve davranışsal bozukluklar, puerperium ile ilişkili olan, başka yerde sınıflanmamış"],
+["F53.0","Puerperium ile ilişkili hafif mental ve davranışsal bozukluklar, başka yerde sınıflanmamış"],
+["F53.1","Puerperium ile ilişkili şiddetli mental ve davranışsal bozukluklar, başka yerde sınıflanmamış"],
+["F53.8","Puerperium ile ilişkili diğer mental ve davranışsal bozukluklar, başka yerde sınıflanmamış"],
+["F53.9","Puerperal mental bozukluk, tanımlanmamış"],
+["F54","Psikolojik ve davranışsal faktörler, başka yerde sınıflanmış bozukluk veya hastalıklarla ilişkili"],
+["F55","Bağımlılık oluşturmayan maddelerin kötüye kullanımı"],
+["F59","Fizyolojik bozukluklar ve fiziksel faktörlerle ilişkili davranışsal sendromlar, tanımlanmamış"],
+["F60","Özel kişilik bozuklukları"],
+["F60.0","Paranoid kişilik bozukluğu"],
+["F60.1","Şizoid kişilik bozukluğu"],
+["F60.2","Disosyal kişilik bozukluğu"],
+["F60.3","Emosyonel olarak durağan olmayan kişilik bozukluğu"],
+["F60.4","Histrionik kişilik bozukluğu"],
+["F60.5","Anankastik kişilik bozukluğu"],
+["F60.6","Anksiyöz [avoidant] kişilik bozukluğu"],
+["F60.7","Bağımlı kişilik bozukluğu"],
+["F60.8","Spesifik kişilik bozuklukları, diğer"],
+["F60.9","Kişilik bozuklukları, tanımlanmamış"],
+["F61","Kişilik bozuklukları, karma ve diğer"],
+["F62","Beyin zedelenmesi ve hastalığına bağlanamayan kalıcı kişilik değişiklikleri"],
+["F62.0","Katastrofik bir olaydan sonra oluşan kalıcı kişilik değişikliği"],
+["F62.1","Psikiyatrik hastalıktan sonra oluşan kalıcı kişilik değişikliği"],
+["F62.8","Kalıcı kişilik değişiklikleri, diğer"],
+["F62.9","Kalıcı kişilik değişikliği, tanımlanmamış"],
+["F63","Alışkanlık ve uyarım bozuklukları"],
+["F63.0","Patolojik kumar oynama"],
+["F63.1","Patolojik yangın-çıkartma [piromani]"],
+["F63.2","Patolojik çalma [kleptomani]"],
+["F63.3","Trikotillomani"],
+["F63.8","Alışkanlık ve impuls bozuklukları, diğer"],
+["F63.9","Alışkanlık ve impuls bozukluğu, tanımlanmamış"],
+["F64","Cinsel kimlik bozuklukları"],
+["F64.0","Transseksüalizm"],
+["F64.1","Çift-rollü transvestizm"],
+["F64.2","Çocukluktaki cinsel kimlik bozukluğu"],
+["F64.8","Cinsel kimlik bozuklukları, diğer"],
+["F64.9","Cinsel kimlik bozukluğu, tanımlanmamış"],
+["F65","Cinsel tercih bozuklukları"],
+["F65.0","Fetişizm"],
+["F65.1","Fetişistik transvestizm"],
+["F65.2","Teşhircilik"],
+["F65.3","Röntgencilik"],
+["F65.4","Pedofili (çocuğa cinsel sevi)"],
+["F65.5","Sadomazoşizm"],
+["F65.6","Birden fazla cinsel tercih bozuklukları"],
+["F65.8","Seksüel tercih bozuklukları, diğer"],
+["F65.9","Seksüel tercih bozukluğu, tanımlanmamış"],
+["F66","Psikolojik ve davranışsal bozukluklar, cinsel gelişim ve oryantasyon bağlantılı"],
+["F66.0","Cinsel olgunlaşma bozukluğu"],
+["F66.1","Egodistonik cinsel yönelim"],
+["F66.2","Cinsel ilişki bozukluğu"],
+["F66.8","Psikoseksüel gelişme bozuklukları, diğer"],
+["F66.9","Psikoseksüel gelişme bozuklukları, tanımlanmamış"],
+["F68","Erişkin kişilik ve davranış bozuklukları, diğer"],
+["F68.0","Psikolojik sebeplere bağlı olarak fiziksel semptomların ortaya çıkışı"],
+["F68.1","Yeteneksizliklerin veya semptomların istemli olarak üretimi veya taklidi"],
+["F68.8","Erişkin kişilik ve davranış diğer tanımlanmış bozuklukları"],
+["F69","Erişkin kişilik ve davranış bozukluğu, tanımlanmamış"],
+["F70","Hafif zeka geriliği"],
+["F70.0","Hafif zeka geriliği, davranış bozukluğu hiç yok veya minimum"],
+["F70.1","Hafif zeka geriliği, davranışta ilgi veya tedaviyi gerektirecek derecede anlamlı bozulma"],
+["F70.8","Hafif zeka geriliği, davranış bozulmaları, diğer"],
+["F70.9","Hafif zeka geriliği, davranışta bozulma olmadan"],
+["F71","Orta zeka geriliği"],
+["F71.0","Orta zeka geriliği, davranış bozukluğu hiç yok veya minimum"],
+["F71.1","Orta zeka geriliği, davranışta ilgi veya tedaviyi gerektirecek derecede anlamlı bozulma"],
+["F71.8","Orta zeka geriliği, davranış bozulmaları, diğer"],
+["F71.9","Orta zeka geriliği, davranışta bozulma olmadan"],
+["F72","Ağır zeka geriliği"],
+["F72.0","İleri zeka geriliği, davranış bozukluğu hiç yok veya minimum"],
+["F72.1","İleri zeka geriliği, davranışta ilgi veya tedaviyi gerektirecek derecede anlamlı bozulma"],
+["F72.8","İleri zeka geriliği, davranış bozulmaları, diğer"],
+["F72.9","İleri zeka geriliği, davranışta bozulma olmadan"],
+["F73","Çok ağır zeka geriliği"],
+["F73.0","Çok ağır zeka geriliği, davranış bozukluğu hiç yok veya minimum"],
+["F73.1","Çok ağır zeka geriliği, davranışta ilgi veya tedaviyi gerektirecek derecede anlamlı bozulma"],
+["F73.8","Çok ağır zeka geriliği, davranış bozulmaları, diğer"],
+["F73.9","Çok ağır zeka geriliği, davranışta bozulma olmadan"],
+["F78","Zeka geriliği, diğer"],
+["F78.0","Zeka geriliği, diğer, davranış bozukluğu hiç yok veya minimum"],
+["F78.1","Zeka geriliği, diğer, davranışta ilgi veya tedaviyi gerektirecek derecede anlamlı bozulma"],
+["F78.8","Zeka geriliği, diğer, davranış bozulmaları, diğer"],
+["F78.9","Zeka geriliği, diğer, davranışta bozulma olmadan"],
+["F79","Zeka geriliği, tanımlanmamış"],
+["F79.0","Zeka geriliği, tanımlanmamış, davranış bozukluğu hiç yok veya minimum"],
+["F79.1","Zeka geriliği, tanımlanmamış, davranışta ilgi veya tedaviyi gerektirecek derecede anlamlı bozulma"],
+["F79.8","Zeka geriliği, tanımlanmamış, davranış bozulmaları, diğer"],
+["F79.9","Zeka geriliği, tanımlanmamış, davranışta bozulma olmadan"],
+["F80","Konuşma ve dil özel gelişimsel bozuklukları"],
+["F80.0","Özel konuşma artikülasyon bozukluğu"],
+["F80.1","Ekspresif dil bozukluğu"],
+["F80.2","Reseptif dil bozukluğu"],
+["F80.3","Epilepsinin eşlik ettiği kazanılmış afazi [Landau-Kleffner]"],
+["F80.8","Konuşma ve dile ait diğer gelişimsel bozukluklar"],
+["F80.9","Gelişimsel konuşma ve dil bozuklukları, tanımlanmamış"],
+["F81","Skolastik becerilerde özel gelişimsel bozukluklar"],
+["F81.0","Spesifik okuma bozukluğu"],
+["F81.1","Spesifik heceleme bozuklukları"],
+["F81.2","Spesifik aritmetik beceri bozukluğu"],
+["F81.3","Skolastik becerilerde karma tip bozukluk"],
+["F81.8","Skolastik becerilerin diğer gelişimsel bozuklukları"],
+["F81.9","Skolastik becerilerin gelişimsel bozukluğu, tanımlanmamış"],
+["F82","Motor fonksiyonda özel gelişimsel bozukluk"],
+["F83","Özel gelişimsel bozukluklar karma tip"],
+["F84","Yaygın gelişimsel bozukluklar"],
+["F84.0","Çocukluk otizmi"],
+["F84.1","Atipik otizm"],
+["F84.2","Rett sendromu"],
+["F84.3","Çocukluk çağının diğer dezintegratif bozukluğu"],
+["F84.4","Mental gerilik ve stereotipik hareketlerle bağlantılı overaktif bozukluk"],
+["F84.5","Asperger sendromu"],
+["F84.8","Yaygın gelişimsel bozukluklar, diğer"],
+["F84.9","Yaygın gelişimsel bozukluk, tanımlanmamış"],
+["F88","Psikolojik gelişme bozuklukları, diğer"],
+["F89","Psikolojik gelişme bozukluğu, tanımlanmamış"],
+["F90","Hiperkinetik bozukluklar"],
+["F90.0","Aktivite ve dikkat bozukluğu"],
+["F90.1","Hiperkinetik davranış bozukluğu"],
+["F90.8","Hiperkinetik bozukluklar, diğer"],
+["F90.9","Hiperkinetik bozukluk, tanımlanmamış"],
+["F91","Davranış bozuklukları"],
+["F91.0","Aile çevresiyle sınırlı davranış bozukluğu"],
+["F91.1","Sosyalleşmemiş davranış bozukluğu"],
+["F91.2","Sosyalleşmiş davranış bozukluğu"],
+["F91.3","Karşı koyma bozukluğu"],
+["F91.8","Davranış bozuklukları, diğer"],
+["F91.9","Davranış bozukluğu, tanımlanmamış"],
+["F92","Davranışsal ve duygusal karma tip bozuklukları"],
+["F92.0","Depresif davranış bozukluğu"],
+["F92.8","Davranış ve emosyonların karma tip bozuklukları, diğer"],
+["F92.9","Davranış ve emosyonların karma tip bozukluğu, tanımlanmamış"],
+["F93","Duygusal bozukluklar, başlangıcı çocukluğa özgü"],
+["F93.0","Çocukluk çağının ayrılık kaygısı bozukluğu"],
+["F93.1","Çocukluk çağının fobik anksiyete bozukluğu"],
+["F93.2","Çocukluk çağının sosyal anksiyete bozukluğu"],
+["F93.3","Kardeş kıskançlığı bozukluğu"],
+["F93.8","Çocukluk çağı emosyonel bozuklukları, diğer"],
+["F93.9","Çocukluk çağı emosyonel bozukluğu, tanımlanmamış"],
+["F94","Sosyal fonksiyon bozuklukları, başlangıcı çocukluk ve ergenliğe özgü"],
+["F94.0","Elektif mutizm"],
+["F94.1","Çocuklukta reaktif bağlılık bozukluğu"],
+["F94.2","Çocukluk çağının ketlenmiş bağlanma bozukluğu"],
+["F94.8","Çocukluk çağı sosyal fonksiyon bozuklukları, diğer"],
+["F94.9","Çocukluk çağı sosyal fonksiyon bozuklukları, tanımlanmamış"],
+["F95","Tik bozuklukları"],
+["F95.0","Tik şeklindeki geçici bozukluklar"],
+["F95.1","Kronik motor veya vokal tik şeklindeki bozukluklar"],
+["F95.2","Kombine vokal ve birden fazla motor tik bozuklukları [de la Tourette]"],
+["F95.8","Tik bozuklukları, diğer"],
+["F95.9","Tik bozuklukları, tanımlanmamış"],
+["F98","Davranışsal ve duygusal diğer bozukluklar, genellikle çocukluk ve ergenlikte başlayan"],
+["F98.0","Organik olmayan enürezis"],
+["F98.1","Organik olmayan enkoprezis"],
+["F98.2","Bebeklik ve çocuklukta beslenme bozukluğu"],
+["F98.3","Bebeklik veya çocukluk dönemi pikası"],
+["F98.4","Stereotipik hareket bozuklukları"],
+["F98.5","Kekemelik"],
+["F98.6","Hızlı konuşma"],
+["F98.8","Genellikle çocukluk ve ergenlikte başlayan tanımlanmış diğer davranışsal ve duygusal bozukluklar"],
+["F98.9","Genellikle çocukluk ve ergenlikte başlayan tanımlanmamış davranışsal ve duygusal bozukluklar"],
+["F99","Mental bozukluk, başka şekilde sınıflanmamış"],
+];
+
+</script>
+<script>
+/* ==================== İLAÇ VERİSİ ==================== */
+// Psikiyatride sık kullanılan ilaçların Türkçe etken madde (jenerik) adları - yerel/offline liste
+// Not: Listede olmayan bir ilaç da arama kutusuna doğrudan serbest metin olarak yazılabilir.
+const MEDICATION_LIST = [
+// SSRI
+"essitalopram","sitalopram","sertralin","fluoksetin","paroksetin","fluvoksamin",
+// SNRI
+"venlafaksin","desvenlafaksin","duloksetin",
+// NaSSA / atipik antidepresanlar
+"mirtazapin","bupropion","trazodon","vortioksetin","agomelatin","tianeptin","reboksetin","vilazodon",
+// Trisiklik / tetrasiklik antidepresanlar
+"amitriptilin","imipramin","klomipramin","doksepin","nortriptilin","maprotilin",
+// MAO inhibitörleri
+"moklobemid",
+// Duygudurum düzenleyiciler
+"lityum","sodyum valproat","valproik asit","karbamazepin","lamotrijin","okskarbazepin",
+// Tipik (birinci kuşak) antipsikotikler
+"haloperidol","klorpromazin","zuklopentiksol","flufenazin","pimozid","sulpirid","levomepromazin","perfenazin","trifluoperazin",
+// Atipik (ikinci kuşak) antipsikotikler
+"risperidon","olanzapin","ketiapin","aripiprazol","klozapin","ziprasidon","amisülpirid","paliperidon","lurasidon","sertindol","brekspiprazol","kariprazin","asenapin",
+// Anksiyolitikler / benzodiazepinler
+"diazepam","alprazolam","klonazepam","lorazepam","bromazepam","oksazepam","midazolam","klordiazepoksit","medazepam",
+// Hipnotikler
+"zolpidem","zopiklon","melatonin",
+// Buspiron ve diğer anksiyolitikler
+"buspiron","hidroksizin","propranolol",
+// DEHB / uyarıcılar
+"metilfenidat","atomoksetin","lisdeksamfetamin",
+// Demans tedavisi
+"donepezil","memantin","rivastigmin","galantamin",
+// Ek/yardımcı (nöropatik ağrı, anksiyete, tik vb. için kullanılan)
+"pregabalin","gabapentin","tetrabenazin","biperiden",
+// Alkol/madde bağımlılığı tedavisi
+"disülfiram","naltrekson","akamprosat",
+// Cinsel işlev bozukluğu (SSRI yan etkisi için yardımcı)
+"sildenafil",
+];
+
+</script>
+<script>
+/* ==================== KURUM LOGOSU (Bezmialem) ==================== */
+// Çıktı belgesinin (docx) üst bilgi (header) alanına gömülen kurum logosu.
+// Tarayıcıda tamamen yerel/çevrimdışı çalışabilmesi için PNG dosyası base64 olarak
+// doğrudan bu dosya içine gömülüdür (harici dosya veya ağ isteği gerekmez).
+const LOGO_PNG_BASE64 =
+  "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" +
+  "AAAAAElFTkSuQmCC";
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+</script>
+<script>
+/* ==================== DOCX ÜRETİM MOTORU ==================== */
+// ---- Minimal, bağımsız (kütüphanesiz) .docx üretici ----
+// İnternet bağlantısı veya harici kütüphane gerektirmez; tamamen tarayıcıda çalışır.
+
+// ---------- CRC32 ----------
+const CRC_TABLE = (function () {
+  let c, table = [];
+  for (let n = 0; n < 256; n++) {
+    c = n;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(bytes) {
+  let crc = 0 ^ (-1);
+  for (let i = 0; i < bytes.length; i++) {
+    crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 0xFF];
+  }
+  return (crc ^ (-1)) >>> 0;
+}
+
+// ---------- Küçük yardımcılar ----------
+function u16(n) { return new Uint8Array([n & 0xFF, (n >>> 8) & 0xFF]); }
+function u32(n) { return new Uint8Array([n & 0xFF, (n >>> 8) & 0xFF, (n >>> 16) & 0xFF, (n >>> 24) & 0xFF]); }
+function concatBytes(arrays) {
+  let total = 0;
+  for (const a of arrays) total += a.length;
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const a of arrays) { out.set(a, off); off += a.length; }
+  return out;
+}
+function strToBytes(str) { return new TextEncoder().encode(str); }
+
+// ---------- ZIP yazıcı (sıkıştırmasız / "store" yöntemi) ----------
+// files: [{ name: "word/document.xml", data: Uint8Array }]
+function buildZip(files) {
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const f of files) {
+    const nameBytes = strToBytes(f.name);
+    const data = f.data;
+    const crc = crc32(data);
+    const size = data.length;
+
+    // Local file header
+    const local = concatBytes([
+      u32(0x04034b50),
+      u16(20),      // version needed
+      u16(0),       // flags
+      u16(0),       // method: stored
+      u16(0),       // mod time
+      u16(0x21),    // mod date (arbitrary valid value)
+      u32(crc),
+      u32(size),    // compressed size
+      u32(size),    // uncompressed size
+      u16(nameBytes.length),
+      u16(0),       // extra field length
+      nameBytes,
+      data,
+    ]);
+    localParts.push(local);
+
+    // Central directory header
+    const central = concatBytes([
+      u32(0x02014b50),
+      u16(20),      // version made by
+      u16(20),      // version needed
+      u16(0),       // flags
+      u16(0),       // method
+      u16(0),       // mod time
+      u16(0x21),    // mod date
+      u32(crc),
+      u32(size),
+      u32(size),
+      u16(nameBytes.length),
+      u16(0),       // extra field length
+      u16(0),       // comment length
+      u16(0),       // disk number start
+      u16(0),       // internal attrs
+      u32(0),       // external attrs
+      u32(offset),  // offset of local header
+      nameBytes,
+    ]);
+    centralParts.push(central);
+
+    offset += local.length;
+  }
+
+  const centralDir = concatBytes(centralParts);
+  const localDir = concatBytes(localParts);
+
+  const eocd = concatBytes([
+    u32(0x06054b50),
+    u16(0), u16(0),
+    u16(files.length),
+    u16(files.length),
+    u32(centralDir.length),
+    u32(localDir.length),
+    u16(0),
+  ]);
+
+  return concatBytes([localDir, centralDir, eocd]);
+}
+
+// ---------- XML kaçış ----------
+function xmlEscape(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+// ---------- DOCX parçaları ----------
+const CONTENT_TYPES_XML =
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Default Extension="png" ContentType="image/png"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>
+<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+</Types>`;
+
+const RELS_XML =
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+</Relationships>`;
+
+const DOCUMENT_RELS_XML =
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>
+</Relationships>`;
+
+// Üst bilgi (header) alanının resim ilişkisi: kurum logosu.
+const HEADER_RELS_XML =
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>
+</Relationships>`;
+
+// ---------- Üst bilgi (header1.xml): sol üstte kurum logosu, sağ üstte belge tarihi ----------
+// Resmi yazışma düzenine uygun biçimde: antetli kağıt mantığıyla, logo sayfanın sol üst
+// köşesine (sol kenar boşluğuna hizalı), belge oluşturma tarihi ise sağ üst köşeye
+// (sağ kenar boşluğuna hizalı) yerleştirilir. Kenarlıksız 1x2 tablo ile hizalanır.
+function buildHeaderXml(dateStr) {
+  const imgW = 1260000; // 3.5 cm (EMU), sol üst - kurum logosu
+  const imgH = 614010;  // orijinal en/boy oranı (591x288 px) korunarak hesaplanmıştır
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+<w:tbl>
+<w:tblPr>
+<w:tblW w:w="0" w:type="auto"/>
+<w:tblBorders>
+<w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+<w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+<w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+<w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+<w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+</w:tblBorders>
+<w:tblLayout w:type="fixed"/>
+<w:tblLook w:val="0000" w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/>
+</w:tblPr>
+<w:tblGrid><w:gridCol w:w="4536"/><w:gridCol w:w="4536"/></w:tblGrid>
+<w:tr>
+<w:tc>
+<w:tcPr><w:tcW w:w="4536" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>
+<w:p><w:pPr><w:jc w:val="left"/><w:spacing w:after="0"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${imgW}" cy="${imgH}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="1" name="BezmialemLogo" descr="Bezmialem Vakıf Üniversitesi logosu"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="bezmialem_logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${imgW}" cy="${imgH}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>
+</w:tc>
+<w:tc>
+<w:tcPr><w:tcW w:w="4536" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>
+<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="0"/></w:pPr><w:r><w:t xml:space="preserve">${xmlEscape(dateStr)}</w:t></w:r></w:p>
+</w:tc>
+</w:tr>
+</w:tbl>
+<w:p/>
+</w:hdr>`;
+}
+
+const STYLES_XML =
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:docDefaults>
+<w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="tr-TR"/></w:rPr></w:rPrDefault>
+<w:pPrDefault><w:pPr><w:spacing w:after="200" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault>
+</w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
+</w:styles>`;
+
+function coreXml(title) {
+  const now = new Date().toISOString();
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<dc:title>${xmlEscape(title)}</dc:title>
+<dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created>
+<dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified>
+</cp:coreProperties>`;
+}
+
+// paragraphs: [{ text, align: "center"|"both", bold: bool, size: half-points, spacingBefore }]
+function buildDocumentXml(paragraphs) {
+  const body = paragraphs.map(p => {
+    const jc = p.align ? `<w:jc w:val="${p.align}"/>` : "";
+    const spacing = p.spacingBefore ? `<w:spacing w:before="${p.spacingBefore}"/>` : "";
+    const rPrParts = [];
+    if (p.bold) rPrParts.push("<w:b/>");
+    if (p.size) rPrParts.push(`<w:sz w:val="${p.size}"/><w:szCs w:val="${p.size}"/>`);
+    const rPr = rPrParts.length ? `<w:rPr>${rPrParts.join("")}</w:rPr>` : "";
+    const lines = String(p.text).split("\n");
+    const runs = lines.map((line, i) =>
+      `<w:r>${rPr}<w:t xml:space="preserve">${xmlEscape(line)}</w:t></w:r>` + (i < lines.length - 1 ? `<w:r><w:br/></w:r>` : "")
+    ).join("");
+    return `<w:p><w:pPr>${jc}${spacing}</w:pPr>${runs}</w:p>`;
+  }).join("");
+
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<w:body>
+${body}
+<w:sectPr>
+<w:headerReference w:type="default" r:id="rId2"/>
+<w:pgSz w:w="11906" w:h="16838"/>
+<w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/>
+</w:sectPr>
+</w:body>
+</w:document>`;
+}
+
+// paragraphs -> Uint8Array (tam .docx dosyası)
+function buildDocxBytes(paragraphs, title, headerDateStr) {
+  const files = [
+    { name: "[Content_Types].xml", data: strToBytes(CONTENT_TYPES_XML) },
+    { name: "_rels/.rels", data: strToBytes(RELS_XML) },
+    { name: "docProps/core.xml", data: strToBytes(coreXml(title || "Epikriz")) },
+    { name: "word/document.xml", data: strToBytes(buildDocumentXml(paragraphs)) },
+    { name: "word/styles.xml", data: strToBytes(STYLES_XML) },
+    { name: "word/_rels/document.xml.rels", data: strToBytes(DOCUMENT_RELS_XML) },
+    { name: "word/header1.xml", data: strToBytes(buildHeaderXml(headerDateStr || "")) },
+    { name: "word/_rels/header1.xml.rels", data: strToBytes(HEADER_RELS_XML) },
+    { name: "word/media/image1.png", data: base64ToBytes(LOGO_PNG_BASE64) },
+  ];
+  return buildZip(files);
+}
+
+function downloadDocx(paragraphs, filename, title, headerDateStr) {
+  const bytes = buildDocxBytes(paragraphs, title, headerDateStr);
+  const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+</script>
+<script>
+/* ==================== UYGULAMA MANTIĞI ==================== */
+// ---------- Yardımcılar ----------
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $all(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+// Türkçe karakter duyarsız arama için normalleştirme (ş→s, ı/İ→i, ğ→g, ü→u, ö→o, ç→c)
+function trNorm(s) {
+  return String(s).toLocaleLowerCase("tr-TR")
+    .replace(/ş/g, "s").replace(/ı/g, "i").replace(/ğ/g, "g")
+    .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
+}
+function toTitleTr(s) {
+  if (!s) return s;
+  const first = s.charAt(0).toLocaleUpperCase("tr-TR");
+  return first + s.slice(1);
+}
+function formatDateTr(isoDate) {
+  if (!isoDate) return "";
+  const [y, m, d] = isoDate.split("-");
+  if (!y || !m || !d) return isoDate;
+  return `${d}.${m}.${y}`;
+}
+
+// Belgenin oluşturulduğu tarih için gg/aa/yyyy biçimi (çıktı belgesinin üst bilgisinde kullanılır).
+function formatDateSlash(date) {
+  const d = String(date.getDate()).padStart(2, "0");
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const y = date.getFullYear();
+  return `${d}/${m}/${y}`;
+}
+
+// TC Kimlik No doğrulama (standart algoritma)
+function tcKimlikGecerliMi(tc) {
+  if (!/^[0-9]{11}$/.test(tc)) return false;
+  if (tc[0] === "0") return false;
+  const d = tc.split("").map(Number);
+  const oddSum = d[0] + d[2] + d[4] + d[6] + d[8];
+  const evenSum = d[1] + d[3] + d[5] + d[7];
+  const d10 = ((oddSum * 7) - evenSum) % 10;
+  if (((d10 % 10) + 10) % 10 !== d[9]) return false;
+  const sum10 = d.slice(0, 10).reduce((a, b) => a + b, 0);
+  if (sum10 % 10 !== d[10]) return false;
+  return true;
+}
+
+// ---------- Türkçe sayı sözcükleri ----------
+const CARDINALS = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on",
+  "on bir", "on iki", "on üç", "on dört", "on beş", "on altı", "on yedi", "on sekiz", "on dokuz", "yirmi"];
+const ORDINALS = ["", "birinci", "ikinci", "üçüncü", "dördüncü", "beşinci", "altıncı", "yedinci", "sekizinci", "dokuzuncu", "onuncu",
+  "on birinci", "on ikinci", "on üçüncü", "on dördüncü", "on beşinci", "on altıncı", "on yedinci", "on sekizinci", "on dokuzuncu", "yirminci"];
+function cardinalWord(n) { return CARDINALS[n] || String(n); }
+function ordinalWord(n) { return ORDINALS[n] || (n + "."); }
+
+// ---------- Autocomplete bileşeni: TANI (ICD-10) ----------
+function setupTaniWidget(root) {
+  const input = $(".ac-input", root);
+  const dropdown = $(".ac-dropdown", root);
+  const chipsEl = $(".ac-chips", root);
+  const addBtn = $(".ac-add", root);
+  let chips = [];
+
+  function search(q) {
+    const qLower = trNorm(q);
+    const qNorm = qLower.replace(/\./g, "").replace(/\s+/g, "");
+    const codeMatches = [], nameStartMatches = [], nameContainMatches = [];
+    for (const entry of ICD10_LIST) {
+      const [code, name] = entry;
+      const codeNorm = code.toLowerCase().replace(/\./g, "");
+      const nameLower = trNorm(name);
+      if (codeNorm.startsWith(qNorm)) { codeMatches.push(entry); continue; }
+      if (nameLower.startsWith(qLower)) { nameStartMatches.push(entry); continue; }
+      if (nameLower.includes(qLower)) { nameContainMatches.push(entry); }
+    }
+    return [...codeMatches, ...nameStartMatches, ...nameContainMatches].slice(0, 8);
+  }
+
+  function renderDropdown() {
+    const q = input.value.trim();
+    if (!q) { dropdown.classList.add("hidden"); dropdown.innerHTML = ""; return; }
+    const matches = search(q);
+    if (matches.length === 0) {
+      dropdown.innerHTML = `<div class="ac-hint">Listede eşleşme bulunamadı. “Ekle” ile girdiğiniz metni olduğu gibi ekleyebilirsiniz.</div>`;
+    } else {
+      dropdown.innerHTML = matches.map(([code, name]) =>
+        `<div class="ac-item" data-code="${escapeHtml(code)}" data-name="${escapeHtml(name)}">
+           <span class="ac-code">${escapeHtml(code)}</span>
+           <span class="ac-name">${escapeHtml(name)}</span>
+         </div>`).join("");
+    }
+    dropdown.classList.remove("hidden");
+  }
+
+  function addChip(display) {
+    if (!display) return;
+    chips.push(display);
+    renderChips();
+  }
+  function renderChips() {
+    chipsEl.innerHTML = chips.map((c, i) =>
+      `<span class="chip">${escapeHtml(c)}<button type="button" class="chip-x" data-i="${i}" title="Kaldır">×</button></span>`).join("");
+  }
+  function commitFreeText() {
+    const val = input.value.trim();
+    if (!val) return;
+    const qNorm = val.toLowerCase().replace(/\./g, "").replace(/\s+/g, "");
+    const exact = ICD10_LIST.find(([code]) => code.toLowerCase().replace(/\./g, "") === qNorm);
+    addChip(exact ? `${exact[0]} – ${exact[1]}` : val);
+    input.value = ""; dropdown.classList.add("hidden"); dropdown.innerHTML = "";
+  }
+
+  input.addEventListener("input", renderDropdown);
+  input.addEventListener("focus", renderDropdown);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); commitFreeText(); }
+    if (e.key === "Escape") { dropdown.classList.add("hidden"); }
+  });
+  document.addEventListener("click", (e) => {
+    if (!root.contains(e.target)) dropdown.classList.add("hidden");
+  });
+  dropdown.addEventListener("click", (e) => {
+    const item = e.target.closest(".ac-item");
+    if (!item) return;
+    addChip(`${item.dataset.code} – ${item.dataset.name}`);
+    input.value = ""; dropdown.classList.add("hidden"); input.focus();
+  });
+  addBtn.addEventListener("click", commitFreeText);
+  chipsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip-x");
+    if (!btn) return;
+    chips.splice(Number(btn.dataset.i), 1);
+    renderChips();
+  });
+
+  return { getChips: () => chips.slice() };
+}
+
+// ---------- Autocomplete bileşeni: TEDAVİ (İlaç) ----------
+function setupTedaviWidget(root) {
+  const input = $(".ac-input", root);
+  const dropdown = $(".ac-dropdown", root);
+  const chipsEl = $(".ac-chips", root);
+  const addBtn = $(".ac-add", root);
+  let chips = [];
+
+  function search(q) {
+    const qLower = q.toLowerCase();
+    const starts = MEDICATION_LIST.filter(m => m.startsWith(qLower));
+    const contains = MEDICATION_LIST.filter(m => !m.startsWith(qLower) && m.includes(qLower));
+    return [...starts, ...contains].slice(0, 8);
+  }
+
+  function renderDropdown() {
+    const q = input.value.trim();
+    if (!q) { dropdown.classList.add("hidden"); dropdown.innerHTML = ""; return; }
+    const matches = search(q);
+    if (matches.length === 0) { dropdown.classList.add("hidden"); dropdown.innerHTML = ""; return; }
+    dropdown.innerHTML = matches.map(m =>
+      `<div class="ac-item" data-med="${escapeHtml(m)}"><span class="ac-name">${escapeHtml(toTitleTr(m))}</span></div>`).join("");
+    dropdown.classList.remove("hidden");
+  }
+
+  function addChip(display) {
+    const val = (display || "").trim();
+    if (!val) return;
+    chips.push(val);
+    renderChips();
+  }
+  function renderChips() {
+    chipsEl.innerHTML = chips.map((c, i) =>
+      `<span class="chip">${escapeHtml(c)}<button type="button" class="chip-x" data-i="${i}" title="Kaldır">×</button></span>`).join("");
+  }
+  function commit() {
+    addChip(input.value);
+    input.value = ""; dropdown.classList.add("hidden"); dropdown.innerHTML = "";
+  }
+
+  input.addEventListener("input", renderDropdown);
+  input.addEventListener("focus", renderDropdown);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); commit(); }
+    if (e.key === "Escape") { dropdown.classList.add("hidden"); }
+  });
+  document.addEventListener("click", (e) => {
+    if (!root.contains(e.target)) dropdown.classList.add("hidden");
+  });
+  dropdown.addEventListener("click", (e) => {
+    const item = e.target.closest(".ac-item");
+    if (!item) return;
+    addChip(item.dataset.med);
+    input.value = ""; dropdown.classList.add("hidden"); dropdown.innerHTML = "";
+    input.focus();
+  });
+  addBtn.addEventListener("click", commit);
+  chipsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip-x");
+    if (!btn) return;
+    chips.splice(Number(btn.dataset.i), 1);
+    renderChips();
+  });
+
+  return { getChips: () => chips.slice() };
+}
+
+// ---------- Başvuru kartı oluşturma ----------
+function visitCardHTML(opts) {
+  const removeBtnHTML = opts.removable ? `<button type="button" class="btn-remove" title="Bu başvuruyu kaldır">Kaldır</button>` : "";
+  const tarihHTML = opts.showTarih === false ? "" : `
+      <label class="field">
+        <span>Başvuru Tarihi</span>
+        <input type="date" class="visit-tarih">
+      </label>`;
+  const headHTML = opts.title ? `
+      <div class="visit-card-head">
+        <strong>${escapeHtml(opts.title)}</strong>
+        ${removeBtnHTML}
+      </div>` : "";
+  return `
+    <div class="visit-card" data-visit-id="${opts.id}">
+      ${headHTML}
+      ${tarihHTML}
+      <div class="field">
+        <span>Tanı (ICD-10)</span>
+        <div class="ac-widget ac-tani">
+          <div class="ac-chips"></div>
+          <div class="ac-input-row">
+            <input type="text" class="ac-input" placeholder="Kod veya tanı adı yazın (örn: f41.0 veya panik)" autocomplete="off">
+            <button type="button" class="ac-add">Ekle</button>
+          </div>
+          <div class="ac-dropdown hidden"></div>
+        </div>
+      </div>
+      <div class="field">
+        <span>Tedavi</span>
+        <div class="ac-widget ac-tedavi">
+          <div class="ac-chips"></div>
+          <div class="ac-input-row">
+            <input type="text" class="ac-input" placeholder="İlaç adı yazın (örn: mirt), seçin, sonra dozu ekleyin" autocomplete="off">
+            <button type="button" class="ac-add">Ekle</button>
+          </div>
+          <div class="ac-dropdown hidden"></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function mountVisitCard(container, opts) {
+  container.insertAdjacentHTML("beforeend", visitCardHTML(opts));
+  const el = container.querySelector(`[data-visit-id="${opts.id}"]`);
+  const taniWidget = setupTaniWidget($(".ac-tani", el));
+  const tedaviWidget = setupTedaviWidget($(".ac-tedavi", el));
+  if (opts.removable) {
+    $(".btn-remove", el).addEventListener("click", () => {
+      el.remove();
+      opts.onRemove && opts.onRemove();
+    });
+  }
+  return {
+    el,
+    getState() {
+      const tarihEl = $(".visit-tarih", el);
+      const tarih = tarihEl ? tarihEl.value : "";
+      return {
+        tarih,
+        tanilar: taniWidget.getChips(),
+        tedaviler: tedaviWidget.getChips(),
+      };
+    }
+  };
+}
+
+// ---------- Uygulama durumu ----------
+let ilkVisitCtrl, araVisitCtrl, sonVisitCtrl;
+
+function initApp() {
+  ilkVisitCtrl = mountVisitCard($("#ilkVisitCard .visit-slot"), {
+    id: "ilk", title: "İlk Başvuru", removable: false,
+  });
+  araVisitCtrl = mountVisitCard($("#araVisitsSection .visit-slot"), {
+    id: "ara", title: "", removable: false, showTarih: false,
+  });
+  sonVisitCtrl = mountVisitCard($("#sonVisitCard .visit-slot"), {
+    id: "son", title: "Son Başvuru", removable: false,
+  });
+
+  $all('input[name="basvuruSayisi"]').forEach(r => {
+    r.addEventListener("change", onBasvuruSayisiChange);
+  });
+  onBasvuruSayisiChange();
+
+  $all('input[name="istekTuru"]').forEach(r => r.addEventListener("change", onIstekTuruChange));
+  onIstekTuruChange();
+
+  $("#generateBtn").addEventListener("click", onGenerate);
+  populateYearSelect();
+
+  $("#tc").addEventListener("input", () => {
+    const tc = $("#tc").value.replace(/\D/g, "").slice(0, 11);
+    $("#tc").value = tc;
+    const warn = $("#tcWarning");
+    if (tc.length === 11 && !tcKimlikGecerliMi(tc)) {
+      warn.textContent = "Bu TC kimlik numarası standart doğrulama algoritmasını geçemedi. Lütfen kontrol edin.";
+      warn.classList.remove("hidden");
+    } else {
+      warn.classList.add("hidden");
+    }
+  });
+}
+
+function populateYearSelect(spanBack) {
+  const sel = $("#yil");
+  const current = new Date().getFullYear();
+  const back = spanBack || 14; // aralık: (current-back) ... current, örn. 2022-2026
+  const opts = [];
+  for (let y = current; y >= current - back; y--) {
+    opts.push(`<option value="${y}"${y === current ? " selected" : ""}>${y}</option>`);
+  }
+  sel.innerHTML = opts.join("");
+}
+
+// ---------- Başvuru sayısı seçimi (tek / iki / çoklu) ----------
+function getBasvuruSayisi() {
+  const checked = document.querySelector('input[name="basvuruSayisi"]:checked');
+  return checked ? checked.value : "tek";
+}
+
+// ---------- İstek türü (hasta isteği / resmi istek) ----------
+function getIstekTuru() {
+  const c = document.querySelector('input[name="istekTuru"]:checked');
+  return c ? c.value : "hasta";
+}
+function onIstekTuruChange() {
+  const val = getIstekTuru();
+  $all(".itOption").forEach(l => {
+    const i = $("input", l);
+    l.classList.toggle("active", !!(i && i.checked));
+  });
+  $("#resmiFields").classList.toggle("hidden", val !== "resmi");
+  $("#bilgiFields").classList.toggle("hidden", val !== "bilgi");
+  // "Bilgi verilmesin" seçiliyken hasta/başvuru bölümleri gerekmez.
+  ["#basvuruSayisiCard", "#hastaBilgileriCard", "#kurumKayitCard", "#ilkVisitCard", "#araVisitsSection", "#sonVisitCard"]
+    .forEach(sel => $(sel).classList.toggle("bv-gizli", val === "bilgi"));
+}
+
+function onBasvuruSayisiChange() {
+  const val = getBasvuruSayisi();
+
+  $all(".bsOption:not(.itOption)").forEach(label => {
+    const input = $("input", label);
+    label.classList.toggle("active", !!(input && input.checked));
+  });
+
+  $("#ilkVisitTitle").textContent = (val === "tek") ? "Başvuru Bilgileri" : "İlk Başvuru";
+  $("#sonVisitCard").classList.toggle("hidden", val === "tek");
+  $("#araVisitsSection").classList.toggle("hidden", val !== "coklu");
+}
+
+// ---------- Epikriz metni üretimi ----------
+function visitTextParts(visit) {
+  const tanilar = visit.tanilar.length ? visit.tanilar : ["(tanı girilmedi)"];
+  const tedaviler = visit.tedaviler.length ? visit.tedaviler : ["(tedavi girilmedi)"];
+  const tanıText = tanilar.join(" ve ");
+  const tanıSuffix = tanilar.length > 1 ? "tanılarıyla" : "tanısı ile";
+  const tedaviText = tedaviler.join(" ve ");
+  const tedaviPlural = tedaviler.length > 1;
+  return { tanıText, tanıSuffix, tedaviText, tedaviPlural };
+}
+
+const SERH_METNI = "Gönderilen belgeler hasta ile hekim arasında meslek sırrı ve özel nitelikli kişisel veri niteliğinde olduğundan, HMK m. 161 / CMK hükümleri uyarınca belgelere üçüncü kişilerin erişiminin sınırlandırılması ve mahkeme kasasında/gizli evrak statüsünde muhafaza edilmesi hususu takdirlerinize arz olunur.";
+
+function buildBilgiVerilmesinParagraphs(state) {
+  return [
+    { kind: "ilgi", text: `İlgi: ${state.bvMakam} – ${state.bvBelgeNo} sayılı yazı.` },
+    { kind: "body", text: "Şahsa ait tıbbi kayıtlar sadece tıbbi belgeleri değil, kişiye ait sır sayılabilecek ancak hekimine açıklayabileceği bilgileri de içerebilir. Özel hayatın mahremiyeti göz önüne alındığında hasta hakları yönetmeliğinin 23. maddesi ve tıbbi deontoloji nizamnamesinin 4. maddesine göre, kişinin rızası halinde kayıtları göndermemiz mümkün olabilecektir." },
+    { kind: "body", text: "Ancak tekiden istendiğinde yazınız tekrar değerlendirilecektir." },
+    { kind: "body", text: "Bilgilerinize arz ederim." },
+  ];
+}
+
+function buildEpikrizParagraphs(state) {
+  if (state.istekTuru === "bilgi") return buildBilgiVerilmesinParagraphs(state);
+  const { tc, adSoyadRaw, yil, sistem, basvuruSayisi } = state;
+  const adSoyad = adSoyadRaw.trim().toLocaleUpperCase("tr-TR");
+
+  const paragraphs = [];
+  paragraphs.push({ kind: "title", text: "EPİKRİZ" });
+  if (state.istekTuru === "resmi") {
+    paragraphs.push({ kind: "ilgi", text: `İlgi: ${state.istekKurum} – ${state.evrakNo} sayılı yazı.` });
+  }
+
+  const kimlikCumlesi = (devam) =>
+    `(${tc}) T.C. kimlik numaralı ${adSoyad} isimli hastanın, hastanemiz ${yil} yılı ${sistem} sistemi kayıtlarına göre, hastanın psikiyatri polikliniğine ayaktan ${devam}`;
+
+  // Son başvuru: ilaç yazıldıysa "… tedavisinin devamı önerilmiştir", yazılmadıysa sadece "değerlendirilmiştir".
+  function sonBasvuruSonu(v, p, baglac) {
+    if (!v.tedaviler.length) return "değerlendirilmiştir.";
+    return `${baglac} ${p.tedaviText} ${p.tedaviPlural ? "tedavilerinin" : "tedavisinin"} devamı önerilmiştir.`;
+  }
+
+  function ilkParagraf(v) {
+    const { tanıText, tanıSuffix, tedaviText, tedaviPlural } = visitTextParts(v);
+    const tedaviKelime = tedaviPlural ? "tedavileri" : "tedavisi";
+    return `${formatDateTr(v.tarih)} tarihli ilk psikiyatri poliklinik başvurusunda “${tanıText}” ${tanıSuffix} değerlendirilip ${tedaviText} ${tedaviKelime} düzenlenmiştir.`;
+  }
+
+  if (basvuruSayisi === "iki") {
+    paragraphs.push({ kind: "body", text: kimlikCumlesi("iki kez başvurusu olduğu izlenmiştir.") });
+    paragraphs.push({ kind: "body", text: ilkParagraf(state.ilk) });
+
+    const v2 = state.son;
+    const p2 = visitTextParts(v2);
+    paragraphs.push({
+      kind: "body",
+      text: `Hastanın ${yil} yılı içinde ikinci ve son başvurusu ${formatDateTr(v2.tarih)} tarihli olup, “${p2.tanıText}” ${p2.tanıSuffix} ${sonBasvuruSonu(v2, p2, "değerlendirilip")}`,
+    });
+  } else if (basvuruSayisi === "coklu") {
+    paragraphs.push({ kind: "body", text: kimlikCumlesi("mükerrer başvuruları olduğu izlenmiştir.") });
+    paragraphs.push({ kind: "body", text: ilkParagraf(state.ilk) });
+
+    // Ara başvurular tek bir paragrafta, birleşik tanı/tedavi listesiyle özetlenir.
+    const araTanilar = [...new Set(state.ara.tanilar)];
+    const araTedaviler = [...new Set(state.ara.tedaviler)];
+    const pAra = visitTextParts({ tanilar: araTanilar, tedaviler: araTedaviler });
+    const araTanıSuffix = araTanilar.length > 1 ? "tanıları ile" : "tanısı ile";
+    const araTedaviKelime = pAra.tedaviPlural ? "tedavileri" : "tedavisi";
+    paragraphs.push({
+      kind: "body",
+      text: `Belirtilen süreç içerisinde hastanın mükerrer başvuruları olup, “${pAra.tanıText}” ${araTanıSuffix} değerlendirilerek, süreç içinde değişen dozlarda ${pAra.tedaviText} ${araTedaviKelime} düzenlenmiştir.`,
+    });
+
+    const v3 = state.son;
+    const p3 = visitTextParts(v3);
+    paragraphs.push({
+      kind: "body",
+      text: `Hastanın psikiyatri polikliniğimize son başvurusu ${formatDateTr(v3.tarih)} tarihli olup, “${p3.tanıText}” ${p3.tanıSuffix} ${sonBasvuruSonu(v3, p3, "değerlendirilerek,")}`,
+    });
+
+    paragraphs.push({
+      kind: "body",
+      text: "Belirtilen tarihten sonra hastanın psikiyatri polikliniğimize başvurusu tespit edilmemiştir.",
+    });
+  } else {
+    // Tek başvuru: ilk ve son aynı, tek başvurudur.
+    paragraphs.push({ kind: "body", text: kimlikCumlesi("bir kez başvurusu olduğu izlenmiştir.") });
+
+    const v = state.ilk;
+    const p = visitTextParts(v);
+    const tedaviKelime = p.tedaviPlural ? "tedavileri" : "tedavisi";
+    paragraphs.push({
+      kind: "body",
+      text: `${formatDateTr(v.tarih)} tarihli ilk ve son psikiyatri poliklinik başvurusunda “${p.tanıText}” ${p.tanıSuffix} değerlendirilip ${p.tedaviText} ${tedaviKelime} düzenlenmiştir.`,
+    });
+
+    paragraphs.push({
+      kind: "body",
+      text: "Belirtilen tarihten sonra hastanın psikiyatri polikliniğimize başvurusu tespit edilmemiştir.",
+    });
+  }
+
+  paragraphs.push({
+    kind: "body",
+    text: state.istekTuru === "resmi"
+      ? "Durum bildirir epikrizdir. Durum bilgilerinize sunulur."
+      : "Durum bildirir epikrizdir. Bu belge hastanın isteği ve başvurusu doğrultusunda düzenlenmiştir.",
+  });
+
+  return paragraphs;
+}
+
+function paragraphsToDocxParagraphs(paragraphs) {
+  return paragraphs.map(p => {
+    if (p.kind === "title") {
+      return { text: p.text, align: "center", bold: true, size: 28, spacingBefore: 0 };
+    }
+    if (p.kind === "ilgi") {
+      return { text: p.text, align: "left", spacingBefore: 120 };
+    }
+    return { text: p.text, align: "both", spacingBefore: 180 };
+  });
+}
+
+function slugifyFilename(s) {
+  const map = { ç: "c", Ç: "C", ğ: "g", Ğ: "G", ı: "i", I: "I", İ: "I", ö: "o", Ö: "O", ş: "s", Ş: "S", ü: "u", Ü: "U" };
+  const replaced = s.replace(/[çÇğĞıIİöÖşŞüÜ]/g, ch => map[ch] || ch);
+  return replaced.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "Hasta";
+}
+
+function collectState() {
+  return {
+    basvuruSayisi: getBasvuruSayisi(),
+    istekTuru: getIstekTuru(),
+    istekKurum: $("#istekKurum").value.trim(),
+    evrakNo: $("#evrakNo").value.trim(),
+    bvBelgeNo: $("#bvBelgeNo").value.trim(),
+    bvMakam: $("#bvMakam").value.trim(),
+    serhEkle: $("#serhEkle").checked,
+    tc: $("#tc").value.trim(),
+    adSoyadRaw: $("#adSoyad").value.trim(),
+    yil: $("#yil").value.trim(),
+    sistem: $("#sistem").value.trim() || "Nucleus",
+    ilk: ilkVisitCtrl.getState(),
+    ara: araVisitCtrl.getState(),
+    son: sonVisitCtrl.getState(),
+  };
+}
+
+function validateState(state) {
+  const errors = [];
+  if (state.istekTuru === "bilgi") {
+    if (!state.bvBelgeNo) errors.push("Bilgi verilmesin: belge numarasını giriniz.");
+    if (!state.bvMakam) errors.push("Bilgi verilmesin: ilgili makamı giriniz.");
+    return errors;
+  }
+  if (!/^\d{11}$/.test(state.tc)) errors.push("TC kimlik numarası 11 haneli olmalıdır.");
+  if (!state.adSoyadRaw) errors.push("Ad Soyad giriniz.");
+  if (!state.yil) errors.push("Yıl giriniz.");
+  if (state.istekTuru === "resmi") {
+    if (!state.istekKurum) errors.push("Resmi istek: isteyen kurumu giriniz.");
+    if (!state.evrakNo) errors.push("Resmi istek: evrak numarasını giriniz.");
+  }
+
+  let visits;
+  if (state.basvuruSayisi === "tek") {
+    visits = [{ v: state.ilk, label: "Başvuru" }];
+  } else if (state.basvuruSayisi === "iki") {
+    visits = [
+      { v: state.ilk, label: "İlk başvuru" },
+      { v: state.son, label: "Son başvuru", tedaviOpsiyonel: true },
+    ];
+  } else {
+    visits = [
+      { v: state.ilk, label: "İlk başvuru" },
+      { v: state.ara, label: "Ara başvurular", tarihsiz: true },
+      { v: state.son, label: "Son başvuru", tedaviOpsiyonel: true },
+    ];
+  }
+
+  visits.forEach(({ v, label, tarihsiz, tedaviOpsiyonel }) => {
+    if (!tarihsiz && !v.tarih) errors.push(`${label}: tarih giriniz.`);
+    if (!v.tanilar.length) errors.push(`${label}: en az bir tanı ekleyiniz.`);
+    if (!tedaviOpsiyonel && !v.tedaviler.length) errors.push(`${label}: en az bir tedavi ekleyiniz.`);
+  });
+  return errors;
+}
+
+function renderPreview(paragraphs) {
+  const html = paragraphs.map(p =>
+    p.kind === "title"
+      ? `<p class="prev-title">${escapeHtml(p.text)}</p>`
+      : p.kind === "ilgi"
+        ? `<p class="prev-body" style="text-align:left">${escapeHtml(p.text)}</p>`
+        : `<p class="prev-body">${escapeHtml(p.text)}</p>`
+  ).join("");
+  $("#previewText").innerHTML = html;
+  $("#previewCard").classList.remove("hidden");
+}
+
+function onGenerate() {
+  const state = collectState();
+  const errors = validateState(state);
+  const statusEl = $("#genStatus");
+  if (errors.length) {
+    statusEl.textContent = errors[0] + (errors.length > 1 ? ` (+${errors.length - 1} eksik daha)` : "");
+    statusEl.className = "small error";
+    return;
+  }
+  const paragraphs = buildEpikrizParagraphs(state);
+  if (state.serhEkle) paragraphs.push({ kind: "body", text: SERH_METNI });
+  renderPreview(paragraphs);
+  const docxParas = paragraphsToDocxParagraphs(paragraphs);
+  const filename = state.istekTuru === "bilgi"
+    ? `Bilgi_Verilmesin_${slugifyFilename(state.bvBelgeNo)}.docx`
+    : `Epikriz_${slugifyFilename(state.adSoyadRaw.toLocaleUpperCase("tr-TR"))}.docx`;
+  const headerDateStr = formatDateSlash(new Date());
+  downloadDocx(docxParas, filename, "Epikriz", headerDateStr);
+  statusEl.textContent = `Belge oluşturuldu: ${filename}`;
+  statusEl.className = "small ok";
+}
+
+document.addEventListener("DOMContentLoaded", initApp);
+
+</script>
+</body>
+</html>
